@@ -18,13 +18,14 @@ from shapely.ops import unary_union
 
 import axes
 import roof
-from roof import C, COVERED, S, SIDES, VARIANTS
+from roof import C, S, SIDES, VARIANTS
 
 ROOF, OUT = VARIANTS[sys.argv[1]], Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 R = {**roof.R, "fascia": ROOF.get("fascia", roof.R["fascia"])}
 Z0 = ROOF["z0"]
 plane = partial(roof.plane, z0=Z0)
+COVERED = ROOF["covered"]
 EAVES, RIM, Q, EAVE = ROOF["eaves"], ROOF["rim"], ROOF["q"], ROOF["eave"]
 X0, Y0, X1, Y1 = EAVES.bounds
 FLAT = ROOF["shape"] != "cut"
@@ -136,7 +137,8 @@ def solid():
         for p, q in zip(pts, pts[1:] + pts[:1]): out.append(([(*p, a), (*q, a), (*q, b), (*p, b)], shade(rgb, 1 if p[1] == q[1] else .92), tag))
         out.append(([(*p, b) for p in pts], shade(rgb, 1.08), tag))
     for x0, y0, x1, y1, _ in C["chimneys"]:
-        block(x0, y0, x1, y1, under((x0 + x1) / 2, (y0 + y1) / 2), ROOF["top"] + R["chimney_over_ridge"], COL["chimney"], "chimney")
+        base = min(under(x, y) for x in (x0, x1) for y in (y0, y1)) + R["fascia"] if PLAN else under((x0 + x1) / 2, (y0 + y1) / 2)
+        block(x0, y0, x1, y1, base, ROOF["top"] + R["chimney_over_ridge"], COL["chimney"], "chimney")
     if "gable" in ROOF:
         lo, hi = ROOF["gable"]
         wall_x = max(x for x, _ in C["walls"])
@@ -202,6 +204,9 @@ for (n, _), f in ROOF["faces"]:
     if f.area < 1.5e5 or free is None: continue
     dx, dy = SIDES[n]
     c = maximum_inscribed_circle(free).coords[0]
+    edge = f.bounds[2 if dx > 0 else 0] if dx else f.bounds[3 if dy > 0 else 1]
+    over = max(0, 175 - abs(edge - c[0 if dx else 1])) if PLAN else 0  # keep the arrow head off the eaves
+    c = (c[0] - dx * over, c[1] - dy * over)
     sx, sy = c[0] - dx * 115, c[1] - dy * 115
     ex, ey = c[0] + dx * 115, c[1] + dy * 115
     a.line([(sx, sy), (ex, ey)], "OUTLINE")
@@ -217,7 +222,9 @@ for g_ in ROOF["ridges"]:
         flat = q0 == q1
         spots = [((p0 + p1) / 2 + (0 if flat else 30 * k), (q0 + q1) / 2 + (30 * k if flat else 0)) for k in (1, -1)]
         others = unary_union(ROOF["hips"] + ROOF["valleys"])
-        a.text(num(g_.length / 100), *max(spots, key=lambda p: Point(p).distance(others)), 22, "RIDGE", 0 if flat else 90)
+        short = PLAN and g_.length < 60
+        if short: spots = [(p0 - 45, (q0 + q1) / 2), (p0 + 45, (q0 + q1) / 2), (p0 + 10, min(q0, q1) - 50), (p0 - 10, max(q0, q1) + 50)]
+        a.text(num(g_.length / 100), *max(spots, key=lambda p: Point(p).distance(others)), 22, "RIDGE", 0 if flat or short else 90)
 for (n, _), f in ROOF["faces"]:
     for p, q, h, j in RIM:
         if abs(h - j) < .5 and math.dist(p, q) > 200 and f.exterior.buffer(.2).contains(LineString([p, q])) and (p[1] == q[1]) == (n in "SN"):

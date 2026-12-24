@@ -25,11 +25,12 @@ def timber_eaves(t, roof):
     """Move the structural timber to the timber eaves: purlins stay over the same spots, the plate goes above the wall."""
     metres = lambda g: affinity.scale(g, .01, .01, origin=(0, 0))
     was = (COVERED.bounds[0] - t.EAVES.bounds[0] * 100)
-    gap = affinity.scale(t.EAVES, 100, 100, origin=(0, 0)).symmetric_difference(mitre(COVERED, was)).area
+    gap = min(affinity.scale(t.EAVES, 100, 100, origin=(0, 0)).symmetric_difference(mitre(g, was)).area for g in (COVERED, roof["covered"]))
     assert gap < 100, f"the structural project has another outline, {gap:.0f} cm2 apart"
     plate = C["plans"][roof["plan"]]["plate"]
     t.EAVES = metres(roof["eaves"])
-    t.RINGS = [(roof["eave"] + plate) / 100] + [r + (roof["eave"] - was) / 100 for r in t.RINGS[1:]]
+    t.RINGS = [d / 100 for d in (roof["eave"] + plate, *roof["purlins"])]
+    t.C["roof"].update(roof["timber"])
     t.HIPS, t.VALLEYS = ([metres(g) for g in roof[k]] for k in ("hips", "valleys"))
     level = lambda g: max(geometry.plane(k, roof["z0"])(*g.centroid.coords[0]) for k, f in roof["faces"] if f.buffer(.3).covers(g.centroid))
     t.RIDGES = [(metres(g), (level(g) - roof["z0"]) / S / 100) for g in roof["ridges"]]
@@ -143,7 +144,7 @@ class Section:
                 self.rect(u - w, z - self.rafter, u + w, z, wood, 18)
         w, h = self.size["hip"]
         for u in self.crossings(self.t.HIPS + self.t.VALLEYS):
-            if any(abs(u - v) < 30 for v in supports): continue
+            if any(abs(u - v) < 20 for v in supports): continue
             z = self.top(u) - self.tiles
             self.rect(u - w / math.sqrt(2), z - h, u + w / math.sqrt(2), z, wood, 25)
         plate = affinity.scale(self.t.inset(self.t.RINGS[0]).exterior, 100, 100, origin=(0, 0)).intersection(self.cut)
@@ -276,7 +277,7 @@ def detail(sheet, roof, a, origin, k=5):
     note("керемиди, летви и мембрана", (18, top(18) - 3), (0, 441), left=True)
     note("дъсчена обшивка 2,5 см", (2, top(2) - 8.7), (-10, 432), left=True)
     note(f"ребро {a.size['rafter'][0]:.0f}/{a.size['rafter'][1]:.0f} през {a.t.C['roof']['rafter_step'] * 100:.0f} см", (50, low(50) + 5), (54, 394))
-    note(f"легло {pw:.0f}/{ph:.0f}, анкер М12 през 1 м", (c + 4, a.slab + 3), (30, 386))
+    note(f"легло {pw:.0f}/{ph:.0f}, анкер М12 през 1 м", (c + 4, a.slab + 3), (27, 386))
     note(f"плоча {a.slab - a.soffit:.0f} см до стената", (60, a.soffit + 4), (42, 356))
     note(f"пояс {thick}/{belt}", (thick - 4, 350), (42, 346))
     note("челна дъска и улук", (-e + 1, z0 - 25), (-52, 346))

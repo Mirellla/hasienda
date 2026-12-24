@@ -44,6 +44,7 @@ def main(src, out, w=2970, h=4200):
     doc = ezdxf.readfile(src)
     m = doc.modelspace()
     doc.layers.add("AXES", **LAYER)
+    for e in m.query(f'*[layer=="{cfg["plan_drop"]}"]'): m.delete_entity(e)
 
     def chain(at, base, vertical):
         for p in zip(at, at[1:]):

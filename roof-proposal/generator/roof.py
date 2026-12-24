@@ -49,9 +49,10 @@ def plane(key, z0=Z0):
     return lambda x, y: z0 + S * (c - (x, y)[i]) * SIDES[side][i]
 
 
-def build(eave, shape, fill=(), gable=None, level=Z0, **_):
+def build(eave, shape, fill=(), gable=None, level=Z0, bare=(), **_):
     plane = lambda key: globals()["plane"](key, level)
-    follow = mitre(unary_union([COVERED] + [box(*b) for b in fill]), eave)
+    covered = COVERED.difference(unary_union([box(*b) for b in bare])) if bare else COVERED
+    follow = mitre(unary_union([covered] + [box(*b) for b in fill]), eave)
     outline = box(*follow.bounds) if shape == "straight" else follow
     faces = slopes(box(*follow.bounds) if shape in ("cut", "straight") else follow)
     keys = list(faces)
@@ -98,7 +99,7 @@ def build(eave, shape, fill=(), gable=None, level=Z0, **_):
              rake=sum(math.hypot(math.dist(a, b), h - j) for a, b, h, j in rim if abs(h - j) >= .5) / 100)
     assert abs(sum(p.area for _, p in cut) - outline.area) < 60, "faces do not cover the roof"
     assert abs(sum(math.dist(a, b) for a, b, *_ in rim) - outline.length) < 40
-    return dict(eave=eave, shape=shape, eaves=outline, faces=cut, z0=level, ridges=ridges, hips=lines["hips"], valleys=lines["valleys"], top=top, rim=rim, q=q)
+    return dict(eave=eave, shape=shape, covered=covered, eaves=outline, faces=cut, z0=level, ridges=ridges, hips=lines["hips"], valleys=lines["valleys"], top=top, rim=rim, q=q)
 
 
 VARIANTS = {n: {**v, **build(**v)} for n, v in C["variants"].items()}
