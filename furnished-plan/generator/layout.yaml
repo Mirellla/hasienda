@@ -1,0 +1,193 @@
+# Centimetres, x east, y north, from the south-west corner of the garage. Boxes are [x0, y0, x1, y1].
+title: "ОБЗАВЕЖДАНЕ – М 1:100 (А3)"
+passage: 80          # narrowest passage that is not drawn in red
+window_zone: 60      # clear depth in front of a window that opens inwards
+
+# rects: clear floor of the room; doors: [x, y] middle of each door on the wall line; label: new place for the room name
+rooms:
+  child1:   {name: Детска, area: 24.50, rects: [[125, 1510, 583, 2045]], doors: [[583, 1580]]}
+  child2:   {name: Детска, area: 23.87, rects: [[125, 1100, 745, 1485]], doors: [[672, 1485]]}
+  bath1:    {name: Баня, area: 5.55, rects: [[595, 1675, 745, 2045]], doors: [[680, 1675]], label: [660, 2000]}
+  wardrobe: {name: Гардеробно, area: 7.50, rects: [[770, 1675, 920, 2175]], doors: [[920, 1890]], label: [865, 1900]}
+  bedroom:  {name: Род. спалня, area: 29.65, rects: [[932, 1675, 1525, 2175]], doors: [[1002, 1675], [1525, 1725], [932, 1890]], label: [1195, 1868]}
+  bath2:    {name: Баня, area: 6.08, rects: [[1083, 1312, 1263, 1650]], doors: [[1083, 1370]]}
+  kitchen:  {name: Кухня, area: 14.05, rects: [[1288, 1287, 1675, 1650]], doors: [], joins: living, label: [1412, 1551]}
+  living:   {name: Хол, area: 48.60, rects: [[770, 750, 1675, 1287]], doors: [[840, 1287], [845, 750], [1675, 1155]], label: [1000, 1240]}
+  hall:     {name: Антре, area: 15.40, rects: [[770, 175, 1050, 725]], doors: [[865, 175], [770, 623], [845, 725], [1050, 670], [1050, 498]], label: [885, 470]}
+  wc_lobby: {name: Антре, area: 3.19, rects: [[1075, 605, 1341, 725]], doors: [[1075, 670], [1341, 670]]}
+  wc:       {name: Баня, area: 2.66, rects: [[1353, 605, 1575, 725]], doors: [[1353, 670]]}
+  study:    {name: Кабинет, area: 20.90, rects: [[1075, 175, 1575, 593]], doors: [[1075, 498]], label: [1485, 545]}
+  storage:  {name: Склад, area: 18.75, rects: [[25, 700, 525, 1075]], doors: [[473, 700]]}
+  boiler:   {name: Котелно, area: 7.80, rects: [[537, 700, 745, 1075]], doors: [[590, 700]], label: [611, 985]}
+  garage:   {name: Гараж (2 коли), area: 48.96, rects: [[25, -5, 745, 675]], doors: [[473, 675], [590, 675]], label: [420, 615]}
+  terrace:  {name: Тераса, area: 7.88, rects: [[1550, 1675, 1688, 2188]], doors: [[1550, 1725]], label: [1630, 1850]}
+  veranda:  {name: Веранда, area: 32.00, rects: [[1700, 800, 2100, 1600]], doors: [[1700, 1155], [1760, 800], [1760, 1600]], label: [1776, 1490]}
+
+# face: the side a piece is used from; movable and under_window pieces may stand in front of a window
+furniture:
+  - {room: child1, type: bed, box: [483, 1835, 583, 2045], face: S, name: Легло, size: 90/200}
+  - {room: child1, type: plain, box: [438, 2005, 483, 2045]}
+  - {room: child1, type: plain, box: [150, 1985, 290, 2045], name: Бюро}
+  - {room: child1, type: chair, box: [198, 1950, 243, 1995], face: N}
+  - {room: child1, type: wardrobe, box: [125, 1510, 365, 1570], name: Гардероб}
+  - {room: child1, type: plain, box: [548, 1670, 583, 1790], name: Рафт}
+
+  - {room: child2, type: bed, box: [645, 1100, 745, 1310], face: N, name: Легло, size: 90/200}
+  - {room: child2, type: plain, box: [600, 1100, 645, 1140]}
+  - {room: child2, type: plain, box: [150, 1100, 290, 1160], name: Бюро}
+  - {room: child2, type: chair, box: [198, 1150, 243, 1195], face: S}
+  - {room: child2, type: wardrobe, box: [330, 1425, 570, 1485], name: Гардероб}
+  - {room: child2, type: plain, box: [380, 1100, 500, 1135], name: Рафт}
+
+  - {room: wardrobe, type: wardrobe, box: [770, 1675, 830, 2175], name: Гардероб}
+
+  - {room: bedroom, type: bed, box: [1133, 1965, 1323, 2175], face: S, name: Легло, size: 180/200}
+  - {room: bedroom, type: plain, box: [1083, 2135, 1133, 2175]}
+  - {room: bedroom, type: plain, box: [1323, 2135, 1373, 2175]}
+  - {room: bedroom, type: plain, box: [1098, 1675, 1358, 1720], name: Скрин}
+  - {room: bedroom, type: armchair, box: [1425, 2090, 1505, 2170], face: S, movable: true}
+
+  - {room: kitchen, type: plain, box: [1288, 1290, 1348, 1350], name: Хлад.}
+  - {room: kitchen, type: plain, box: [1288, 1350, 1348, 1410], name: Фурна}
+  - {room: kitchen, type: plain, box: [1288, 1410, 1348, 1590]}
+  - {room: kitchen, type: plain, box: [1288, 1590, 1675, 1650]}
+  - {room: kitchen, type: plain, box: [1615, 1290, 1675, 1590], under_window: true}
+  - {room: kitchen, type: hob, box: [1451, 1595, 1511, 1645], inset: true}
+  - {room: kitchen, type: sink, box: [1622, 1435, 1668, 1515], inset: true, under_window: true}
+  - {room: kitchen, type: plain, box: [1441, 1320, 1521, 1480], name: Остров}
+
+  - {room: living, type: plain, box: [1435, 865, 1535, 1185], name: Маса}
+  - {room: living, type: chair, box: [1400, 875, 1445, 920], face: E}
+  - {room: living, type: chair, box: [1525, 875, 1570, 920], face: W}
+  - {room: living, type: chair, box: [1400, 939, 1445, 984], face: E}
+  - {room: living, type: chair, box: [1525, 939, 1570, 984], face: W}
+  - {room: living, type: chair, box: [1400, 1003, 1445, 1048], face: E}
+  - {room: living, type: chair, box: [1525, 1003, 1570, 1048], face: W}
+  - {room: living, type: chair, box: [1400, 1067, 1445, 1112], face: E}
+  - {room: living, type: chair, box: [1525, 1067, 1570, 1112], face: W}
+  - {room: living, type: chair, box: [1400, 1131, 1445, 1176], face: E}
+  - {room: living, type: chair, box: [1525, 1131, 1570, 1176], face: W}
+  - {room: living, type: chair, box: [1462, 1175, 1507, 1220], face: S}
+  - {room: living, type: chair, box: [1462, 830, 1507, 875], face: N}
+  - {room: living, type: sofa, box: [1070, 1082, 1300, 1177], face: S, name: Диван}
+  - {room: living, type: armchair, box: [925, 1005, 1010, 1090], face: E}
+  - {room: living, type: armchair, box: [925, 905, 1010, 990], face: E}
+  - {room: living, type: plain, box: [1125, 975, 1245, 1035], name: Масичка}
+  - {room: living, type: fireplace, box: [1024.5, 750, 1144.5, 795], face: N, name: Камина}
+  - {room: living, type: plain, box: [1175, 750, 1399, 780], name: "ТЕЛ. 100 инча", size: ""}
+
+  - {room: hall, type: wardrobe, box: [990, 175, 1050, 400], name: Гардероб}
+  - {room: hall, type: plain, box: [770, 300, 805, 420], name: Пейка}
+
+  - {room: study, type: plain, box: [1245, 463, 1405, 543], name: Бюро}
+  - {room: study, type: chair, box: [1302.5, 533, 1347.5, 578], face: S}
+  - {room: study, type: plain, box: [1075, 175, 1110, 400], name: Библиотека}
+  - {room: study, type: sofa, box: [1375, 175, 1575, 265], face: N, name: Диван, movable: true}  # back up to 60 cm, under the sills
+  - {room: study, type: armchair, box: [1490, 300, 1570, 380], face: W, movable: true}
+  - {room: study, type: round, box: [1324, 180, 1369, 225]}
+
+  - {room: storage, type: plain, box: [25, 1025, 525, 1075], name: Стелажи}
+  - {room: storage, type: plain, box: [25, 700, 400, 750], name: Стелажи}
+
+  - {room: boiler, type: plain, box: [685, 920, 745, 1000], name: Котел, size: ""}
+  - {room: boiler, type: plain, box: [685, 855, 745, 915], name: Бункер, size: ""}
+  - {room: boiler, type: round, box: [685, 790, 745, 850], name: Бойлер, size: ""}
+
+  - {room: garage, type: car, box: [107.5, 20, 292.5, 490], name: Кола}
+  - {room: garage, type: car, box: [477.5, 20, 662.5, 490], name: Кола}
+  - {room: garage, type: plain, box: [25, 615, 275, 675], name: Работен плот}
+
+  - {room: terrace, type: round, box: [1553, 2035, 1603, 2085]}
+  - {room: terrace, type: chair, box: [1555, 2080, 1600, 2125], face: S}
+  - {room: terrace, type: chair, box: [1555, 1995, 1600, 2040], face: N}
+
+  - {room: veranda, type: parapet, box: [2088, 800, 2100, 1600]}
+  - {room: veranda, type: parapet, box: [1820, 800, 2088, 812]}
+  - {room: veranda, type: parapet, box: [1820, 1588, 2088, 1600]}
+  - {room: veranda, type: post, box: [2086, 800, 2100, 814]}  # pergola posts, as on the roof drawings
+  - {room: veranda, type: post, box: [2086, 1193, 2100, 1207]}
+  - {room: veranda, type: post, box: [2086, 1586, 2100, 1600]}
+  - {room: veranda, type: plain, box: [1860, 1080, 1960, 1400], name: Маса}
+  - {room: veranda, type: chair, box: [1825, 1090, 1870, 1135], face: E}
+  - {room: veranda, type: chair, box: [1950, 1090, 1995, 1135], face: W}
+  - {room: veranda, type: chair, box: [1825, 1154, 1870, 1199], face: E}
+  - {room: veranda, type: chair, box: [1950, 1154, 1995, 1199], face: W}
+  - {room: veranda, type: chair, box: [1825, 1218, 1870, 1263], face: E}
+  - {room: veranda, type: chair, box: [1950, 1218, 1995, 1263], face: W}
+  - {room: veranda, type: chair, box: [1825, 1282, 1870, 1327], face: E}
+  - {room: veranda, type: chair, box: [1950, 1282, 1995, 1327], face: W}
+  - {room: veranda, type: chair, box: [1825, 1346, 1870, 1391], face: E}
+  - {room: veranda, type: chair, box: [1950, 1346, 1995, 1391], face: W}
+  - {room: veranda, type: plain, box: [1836, 1526, 2086, 1586]}
+  - {room: veranda, type: sink, box: [1850, 1533, 1920, 1579], inset: true}
+  - {room: veranda, type: plain, box: [1975, 1526, 2065, 1586], inset: true, name: Барбекю, size: ""}
+  - {room: veranda, type: swing, box: [1835, 815, 2015, 945], face: N, name: Люлка}
+
+# A free width is measured from the point to the nearest obstacle both ways: h across, v up and down
+measures:
+  - [child1, 330, 1700, h]
+  - [child1, 260, 1800, v]
+  - [child1, 330, 1900, h]
+  - [child2, 420, 1205, h]
+  - [child2, 540, 1300, v]
+  - [bath1, 640, 1885, h]
+  - [bath1, 690, 1795, h]
+  - [corridor, 625, 1570, v]
+  - [corridor, 840, 1400, h]
+  - [wardrobe, 880, 1740, h]
+  - [bedroom, 1030, 2050, h]
+  - [bedroom, 1430, 2020, h]
+  - [bedroom, 1312, 1850, v]
+  - [bath2, 1190, 1460, h]
+  - [laundry, 1020, 1349, h]
+  - [kitchen, 1395, 1400, h]
+  - [kitchen, 1568, 1400, h]
+  - [kitchen, 1508, 1535, v]
+  - [living, 1485, 1270, v]
+  - [living, 1485, 790, v]
+  - [living, 1630, 1025, h]
+  - [living, 1345, 1140, h]
+  - [living, 1230, 1230, v]
+  - [living, 850, 1050, h]
+  - [living, 1067, 1015, h]
+  - [living, 1325, 1015, h]
+  - [living, 1200, 880, v]
+  - [hall, 900, 330, h]
+  - [wc_lobby, 1165, 660, v]
+  - [wc, 1440, 660, v]
+  - [study, 1200, 478, h]
+  - [study, 1450, 478, h]
+  - [study, 1270, 570, v]
+  - [study, 1290, 300, v]
+  - [study, 1390, 308, v]
+  - [storage, 395, 960, v]
+  - [boiler, 610, 885, h]
+  - [garage, 70, 350, h]
+  - [garage, 335, 350, h]
+  - [garage, 430, 350, h]
+  - [garage, 700, 350, h]
+  - [garage, 200, 550, v]
+  - [veranda, 1762, 1240, h]
+  - [veranda, 2041, 1240, h]
+  - [veranda, 1767, 880, h]
+  - [veranda, 1928, 1010, v]
+  - [veranda, 1928, 1465, v]
+
+# Rooms with no furniture that are only measured
+passages:
+  corridor: [[595, 1510, 1071, 1650], [770, 1312, 910, 1510]]
+  laundry: [[922, 1312, 1071, 1498]]
+
+# Words of the plan that would sit under furniture: [words, where they stand, where they go]
+move_text:
+  - ["Комин 25/25", [645, 1000], [617, 1052]]
+  - ["Комин Ø200", [1084.5, 808], [964, 775]]
+  - ["Колона 50x25", [460, 366], [385, 305]]
+  - ["Колона 50x25", [446, 14], [385, 14]]
+
+# Fixtures and words of the plan that this sheet draws in another size, by a point inside them
+replaced: [[1084, 770], [1370, 765]]
+
+# New words: [words, x, y, height, turned]
+add_text:
+  - ["Парапет", 2111, 1400, 11, 90]
