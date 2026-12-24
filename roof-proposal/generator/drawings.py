@@ -16,6 +16,7 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely import maximum_inscribed_circle
 from shapely.ops import unary_union
 
+import axes
 import roof
 from roof import C, COVERED, S, SIDES, VARIANTS
 
@@ -49,6 +50,7 @@ class Sheet:
         self.doc.styles.add("PLAN", font="DejaVuSans.ttf")
         for n, (c, w) in LAYERS.items(): self.doc.layers.add(n, color=c, lineweight=w)
         self.doc.layers.get("WALLS").dxf.linetype = "DASHED"
+        self.doc.layers.add("AXES", **axes.LAYER)
         self.doc.header["$LTSCALE"] = 20
         self.m = self.doc.modelspace()
         ds = self.doc.dimstyles.duplicate_entry("EZDXF", "PLAN")
@@ -251,11 +253,11 @@ table = [("Керемиди, наклон", f"{S * 100:.0f} % = {num(math.degree
          ("Било" if Q["ridges"] == 1 else f"Била ({Q['ridges']} бр.)", f"{num(Q['ridge'])} м"), (f"Ръбове ({len(ROOF['hips'])} бр.)", f"{num(Q['hips'], 1)} м"),
          ("Улами", f"{num(Q['valleys'], 1)} м" if Q["valleys"] else "няма"), ("Площ на керемидите по наклона, без фира", f"{num(Q['tile_area'], 0)} м²"), ("Улуци", f"{num(Q['gutter'], 1)} м")]
 if Q["rake"]: table.append(("Наклонени чела на фронтона" if "gable" in ROOF else "Наклонени чела при чупките", f"{num(Q['rake'], 1)} м"))
-ty = Y0 - 330
+ty = Y0 - (490 if PLAN else 330)
 for i, (k, v) in enumerate(table):
     y = ty - i * 52
     a.text(k, X0, y, 24, align=TA.MIDDLE_LEFT); a.text(v, 1180, y, 24, align=TA.MIDDLE_RIGHT); a.line([(X0, y - 26), (1180, y - 26)], "DIMENSIONS")
-for i, (lay, s) in enumerate([("RIDGE", "било"), ("HIPS", "ръб")] + [("VALLEYS", "улама")] * bool(Q["valleys"]) + [("EAVES", "стреха"), ("WALLS", "стени под покрива")]):
+for i, (lay, s) in enumerate([("RIDGE", "било"), ("HIPS", "ръб")] + [("VALLEYS", "улама")] * bool(Q["valleys"]) + [("EAVES", "стреха"), ("WALLS", "стени под покрива")] + [("AXES", "оси на стените")] * bool(PLAN)):
     y = ty - i * 52; a.line([(1330, y), (1470, y)], lay); a.text(s, 1500, y, 24, align=TA.MIDDLE_LEFT)
 if PLAN:
     for mark, c in PLAN["sections"].items():
@@ -264,7 +266,9 @@ if PLAN:
             a.line([(x - 30 * dy, y - 30 * dx), (x + 30 * dy, y + 30 * dx)], "EAVES")
             a.line([(x, y), (x + dx * 35, y + dy * 35)], "OUTLINE")
             a.text(mark[0], x + dx * 55 , y + dy * 55, 26)
-pdf1 = a.save("roof-plan", (-440, -1080))
+    low = {True: X0 - 270, False: Y0 - 270}
+    axes.grid(a.m, PLAN["axes"], (X0 - 320, Y0 - 310), (X1 + 30, Y1 + 30), lambda at, base, vertical: a.chain(at, base, vertical, low[vertical]))
+pdf1 = a.save("roof-plan", (-587, -1224) if PLAN else (-440, -1080))
 
 # ---------- facades ----------
 VIEWS = {"ИЗТОЧНА ФАСАДА": (lambda x, y, z: (y - 200, z, -x)), "ЮЖНА ФАСАДА": (lambda x, y, z: (x, z, y)),
