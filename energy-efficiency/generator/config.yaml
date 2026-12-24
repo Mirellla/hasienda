@@ -1,0 +1,102 @@
+# Дължини в метри, λ в W/(m.K), U в W/(m2.K), енергия в kWh, температури в °C.
+structure: ../../house-structure/generator     # стени, отвори и коти
+roof: ../../roof-proposal/generator            # избраният покрив
+roof_variant: roof
+
+boundary:                      # какво се отоплява, cm от югозападния ъгъл на гаража
+  heated: [[757.5, 150], [1600, 150], [1600, 725], [1700, 725], [1700, 1675], [1550, 1675], [1550, 2200], [745, 2200], [745, 2070], [100, 2070], [100, 1087.5], [757.5, 1087.5]]
+  garage: [[0, -30], [757.5, -30], [757.5, 1087.5], [0, 1087.5]]
+  clear_height: 3.00
+
+materials:                     # λ, μ, ρ, откъде е стойността
+  plaster_in: [0.70, 5, 1600, "Прил. 4, т. 3.7"]
+  brick: [0.52, 7, 1400, "Прил. 4, т. 5.3; μ по т. 5.1"]
+  concrete: [1.63, 90, 2500, "Прил. 4, т. 2.1"]
+  screed: [0.93, 8, 1800, "Прил. 4, т. 3.1"]
+  eps_wall: [0.032, 40, 17, "изискване към продукта"]
+  render: [0.87, 25, 1800, "Прил. 4, т. 3.6; μ е изискване към продукта"]
+  wool_garage: [0.037, 1, 100, "изискване към продукта"]
+  wool_attic: [0.039, 1, 30, "изискване към продукта"]
+  eps_floor: [0.035, 60, 25, "изискване към продукта"]
+  xps: [0.035, 100, 32, "изискване към продукта"]
+  timber: [0.17, 70, 550, "Прил. 4, т. 9.1"]
+  frame: [0.108, 1000, 1000, "отговаря на Uf = 1,1"]
+  ground: [2.0, 50, 1800, "Прил. 1, част 4, категория 2"]
+
+elements:                      # слоеве отвътре навън: материал, дебелина
+  wall: {name: Външна стена, rsi: 0.13, rse: 0.04, layers: [[plaster_in, 0.02], [brick, 0.25], [eps_wall, 0.12], [render, 0.007]], fixings: 0.012, limit: 0.26}
+  wall_concrete: {name: "Външна стена, колони и пояси", rsi: 0.13, rse: 0.04, layers: [[plaster_in, 0.02], [concrete, 0.25], [eps_wall, 0.12], [render, 0.007]], fixings: 0.012, limit: 0.26}
+  wall_garage: {name: "Стена към гаража, склада и котелното", rsi: 0.13, rse: 0.13, layers: [[plaster_in, 0.02], [brick, 0.25], [wool_garage, 0.08], [render, 0.007]], fixings: 0.012, limit: 0.50}
+  ceiling: {name: Таван под студения покрив, rsi: 0.10, rse: 0.10, layers: [[plaster_in, 0.015], [concrete, 0.20], [wool_attic, 0.25]], fixings: 0.0}
+  floor: {name: Под върху земята, rsi: 0.17, rse: 0.0, layers: [[screed, 0.06], [eps_floor, 0.10], [concrete, 0.12]], fixings: 0.0}
+  garage_wall: {name: Външна стена на гаража, rsi: 0.13, rse: 0.04, layers: [[plaster_in, 0.02], [brick, 0.25], [eps_wall, 0.05], [render, 0.007]], fixings: 0.012}
+r_limits: {floor: 2.01, ceiling: 3.13}
+attic: {roof_r: 0.18, air_change: 0.3}      # обшивка 2,5 см; неуплътнен покрив, Прил. 1, т. 3.9.4.1
+
+windows:
+  ug: 0.60
+  uf: 1.10
+  psi_spacer: 0.04
+  frame_width: 0.115           # каса с крило, видима ширина
+  sash_max: 1.10               # над тази ширина прозорецът е с две крила
+  g: 0.50                      # троен стъклопакет с две покрития, Прил. 1, табл. 3
+  fw: 0.90
+  limit: 1.10
+  shutter: 0.15                # външни щори, намаление на печалбите през лятото, Прил. 1, табл. 4
+  shutter_use: 0.70            # дял от слънцето, при който щорите са спуснати
+  pergola: 0.75                # слънце под перголата на верандата
+door_entrance: {u: 1.10, limit: 2.0}
+door_garage: {u: 1.50, limit: 2.5}
+garage_doors: {u: 1.60}
+garage_windows: {u: 1.40}
+garage_air_change: 0.5
+
+indoor: {heating: 20.0, cooling: 26.0, humidity: 0.60}
+people: {count: 4, sensible: 70, moisture: 0.055, presence: 0.60}    # W и kg/h на човек, дял от денонощието
+appliances:                    # kWh за година на референтните уреди, чл. 45, ал. 2
+  Хладилник и фризер: 280
+  Готвене и фурна: 480
+  Съдомиялна: 210
+  Пералня: 130
+  Сушилня с термопомпа: 180
+  Телевизори и компютри: 420
+  Дребни уреди и режим на готовност: 500
+appliance_heat: 0.80           # дял, който остава в стаите
+lighting: {power: 2.5, hours: 1300}         # W/m2 светла площ, LED
+hot_water: {litres: 50, hot: 55, cold: 10, tank_loss: 1.91, circulation: 250}   # л/човек/ден; загуби на бойлер 300 л по табл. 9
+capacity: 260000               # J/(m2.K), тежка сграда, Прил. 1, табл. 10
+sky: {hr: 4.9, dt: 11, absorption: 0.3}
+
+ventilation:
+  recovery: {rate: 200, efficiency: 0.80, leakage: 0.05, fan: 0.35}   # m3/h, топлинен к.п.д., неорганизиран обмен 1/h, W на m3/h
+  natural: {n: 0.50, fan: 15}  # чл. 35: между 0,41 и 1,0; W за вентилаторите в баните
+
+systems:                       # ефективност: отдаване, мрежа (чл. 38), автоматика (чл. 39)
+  emission: {radiators: 0.93, floor: 0.94}     # радиатори с термостатни вентили; подово отопление
+  distribution: 1.00
+  control: 0.98
+  pumps: 45                    # W през отоплителния сезон
+  heat_pump: {cop35: {-7: 2.7, 2: 3.6, 7: 4.6}, cop55: {-7: 1.9, 2: 2.3, 7: 2.8, 20: 3.4}, cycling: 0.95, seer: 4.0}
+  wood: {efficiency: 0.85, electricity: 0.01, standby: 7.2}      # к.п.д. за биомаса, Прил. 2; загуби на буфера, kWh на ден
+  pellets: {efficiency: 0.88, electricity: 0.02}
+  gas: {efficiency: 0.92, electricity: 0.01}
+pv:                            # модули по 440 W върху керемидите; azimuth от юг, изток е положителен
+  module: 0.44
+  arrays: [{face: южния скат над гаража, azimuth: 0, count: 8}, {face: западния скат над детските, azimuth: -90, count: 6}]
+  slope: 18.3
+  performance: 0.80
+  use: 0.90                    # дял от съвпадението в средния ден, който остава при променливо време
+diffuse: 0.50                  # дял на разсеяното слънце
+latitude: 42.7
+
+primary: {grid: [2.3, 0.2, 486], wood: [0.2, 1.0, 40], pellets: [0.2, 1.0, 40], gas: [1.1, 0.0, 220]}    # Прил. 1, част 3, табл. 1
+classes: {A: 83, B: 166, C: 203, D: 240, E: 300, F: 360}
+renewable_min: 0.55            # ЗЕЕ, § 1, т. 28
+variants:                      # първият е проектното решение
+  - {key: wood_pv, name: "Котел на дърва и фотоволтаик", heat: wood, emission: radiators, vent: natural, pv: true}
+  - {key: wood, name: "Котел на дърва без фотоволтаик", heat: wood, emission: radiators, vent: natural, pv: false}
+  - {key: wood_pv_mvhr, name: "Котел на дърва, фотоволтаик, рекуперация", heat: wood, emission: radiators, vent: recovery, pv: true}
+  - {key: hp_pv, name: "Термопомпа и фотоволтаик", heat: heat_pump, emission: floor, vent: natural, pv: true}
+  - {key: hp, name: "Само термопомпа", heat: heat_pump, emission: floor, vent: natural, pv: false}
+  - {key: pellets, name: "Котел на пелети", heat: pellets, emission: radiators, vent: natural, pv: false}
+  - {key: gas_pv, name: "Газов котел, фотоволтаик", heat: gas, emission: radiators, vent: natural, pv: true}
