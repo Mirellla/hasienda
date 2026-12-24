@@ -19,8 +19,8 @@ from shapely.ops import unary_union
 LAYER = dict(color=8, lineweight=9, linetype="CENTER")
 
 
-def grid(m, axes, base, end, chain, r=35, h=28):
-    """base and end are (x, y): the dimension chain on the south and west side, and where the lines stop."""
+def grid(m, axes, base, end, chain, short={}, r=35, h=28):
+    """base and end are (x, y): the dimension chain on the south and west side, and where the lines stop, unless short names another stop."""
     texts = [*m.query("TEXT")] + [e for d in m.query("DIMENSION") for e in d.virtual_entities() if e.dxftype() in ("TEXT", "MTEXT")]
     clear = unary_union([box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y).buffer(h * .3) for b in (bbox.extents([t]) for t in texts)])
     draw = lambda pts, **kw: m.add_lwpolyline(pts, dxfattribs={"layer": "AXES", **kw})
@@ -30,7 +30,7 @@ def grid(m, axes, base, end, chain, r=35, h=28):
             near = [w for w in at if 0 < abs(w - v) < 2 * r]
             c = v + sum(math.copysign(r + 4 - abs(w - v) / 2, v - w) for w in near)
             stem = start - 15
-            rest = LineString([flip(v, stem), flip(v, stop)]).difference(clear)
+            rest = LineString([flip(v, stem), flip(v, short.get(name, stop))]).difference(clear)
             for g in getattr(rest, "geoms", [rest]): draw(list(g.coords))
             draw([flip(v, stem), flip(c, start - 45)], linetype="CONTINUOUS")
             x, y = flip(c, start - 45 - r)
@@ -49,8 +49,10 @@ def main(src, out, w=2970, h=4200):
     def chain(at, base, vertical):
         for p in zip(at, at[1:]):
             p1, p2 = (((base + 30, v) if vertical else (v, base + 30)) for v in p)
-            m.add_linear_dim(base=(base, base), p1=p1, p2=p2, angle=90 if vertical else 0, dimstyle="PLAN", dxfattribs={"layer": "DIMENSIONS_OUTSIDE"}).render()
-    grid(m, cfg["axes"], **cfg["plan_axes"], chain=chain)
+            m.add_linear_dim(base=(base, base), p1=p1, p2=p2, angle=90 if vertical else 0, dimstyle="PLAN", override={"dimdec": 1, "dimrnd": .5, "dimdsep": 44}, dxfattribs={"layer": "DIMENSIONS_OUTSIDE"}).render()
+    more = cfg["plan_only_axes"]
+    x = cfg["axes"]["x"] | {k: at for k, (at, _) in more.items()}
+    grid(m, cfg["axes"] | {"x": dict(sorted(x.items(), key=lambda a: a[1]))}, **cfg["plan_axes"], chain=chain, short={k: stop for k, (_, stop) in more.items()})
     assert not doc.audit().has_errors
     b = bbox.extents(m)
     x, y = (b.extmin.x + b.extmax.x - w) / 2, (b.extmin.y + b.extmax.y - h) / 2

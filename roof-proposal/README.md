@@ -37,11 +37,11 @@ uv run --with ezdxf --with shapely --with pyyaml --with pymupdf --with pillow --
 uv run --with ezdxf --with shapely --with pyyaml --with pymupdf --with pillow --with numpy python generator/drawings.py valley-50 valley-50
 ```
 
-Осите са в `plans: 23: axes` на `generator/config.yaml`. Разпределението с оси се прави така:
+Осите са в `plans: 23: axes` на `generator/config.yaml`, а 1а (гараж) и 9 (веранда), които са само в разпределението, са в `plan_only_axes`. Разпределението с оси се прави така:
 
 ```bash
 cd /home/user/work/hasienda/roof-proposal
-PYTHONDONTWRITEBYTECODE=1 uv run --with ezdxf --with shapely --with pyyaml --with pymupdf python generator/axes.py ../plan/house-plan-v23.dxf ../plan/house-plan-v23-axes
+PYTHONDONTWRITEBYTECODE=1 uv run --with ezdxf --with shapely --with pyyaml --with pymupdf --with pillow python generator/axes.py ../plan/house-plan-v23.dxf ../plan/house-plan-v23-axes
 ```
 
 `python generator/roof.py` печата дължини, площи и височини. Командите не обновяват `.dwg`. Той се прави от `.dxf` с ODA File Converter.
