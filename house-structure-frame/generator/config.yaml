@@ -1,0 +1,13 @@
+# Метри, kN, kPa. Коти от терена ±0,00.
+levels: {slab_top: 3.80, slab_soffit: 3.60, ground_house: 0.44, ground_garage: 0.26, floor_house: 0.60, founding: -1.00, beam_bottom: -0.36}
+loads: {attic: 0.50}    # неизползваема покривна плоча: 50 kg/m2
+slab: {h: 0.20, cover: 0.025}
+beam: [0.25, 0.50]
+ground_slab: {h: 0.15, gravel: 0.20}
+footing: {h: 0.50, lean: 0.10, cover: 0.05}
+modulus: 20000          # коравина на почвата, kN/m3: 200 kPa при слягане 1 cm
+soil_uls: 1.4           # изчислително съпротивление спрямо приетото 200 kPa
+cracked: 0.5            # дял от коравината на ненапукано сечение
+cracked_weak: 0.3       # шайби напречно на равнината им
+seismic: {q: 2.0, overstrength: 1.4, wall_shear: 1.5, eccentricity: 0.05, drift: 0.005, drift_nu: 0.5}
+infill: 3.8             # kN/m2 зид 25 см с мазилка
